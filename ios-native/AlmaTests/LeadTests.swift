@@ -515,25 +515,6 @@ final class LeadTests: XCTestCase {
         XCTAssertEqual(LeadThreadSort.oldest.title, w("Oldest First", "最早创建"))
         XCTAssertEqual(LeadThreadSort.recent.title, w("Recently Active", "最近活跃"))
     }
-}
-
-private final class StubLeadBackend: Backend, @unchecked Sendable {
-    var answer: (Int, JSONValue) = (200, [:])
-    var calls: [(method: String, path: String, body: JSONValue?)] = []
-    var displayName: String { "Stub" }
-    var isEncrypted: Bool { false }
-
-    func request(_ method: String, _ path: String, headers: [String: String], body: Data?) async throws -> HTTPResponse {
-        calls.append((method, path, body.flatMap { JSONValue.parse($0) }))
-        return HTTPResponse(status: answer.0, headers: [:], body: answer.1.encoded())
-    }
-
-    func stream(_ method: String, _ path: String, headers: [String: String], body: Data?) async throws -> (RelayResponseHead, AsyncThrowingStream<Data, Error>) {
-        throw URLError(.unsupportedURL)
-    }
-
-    func socket(path: String) async throws -> any BackendSocket { throw URLError(.unsupportedURL) }
-    func shutdown() async {}
 
     /// A card names its thread by the number the lead gave it (`#60`, as in
     /// `alma lead status` and its notices), whatever the list's order or the
@@ -567,4 +548,23 @@ private final class StubLeadBackend: Backend, @unchecked Sendable {
         XCTAssertNil(Lead.number(0))
         XCTAssertNil(Lead.number(-1))
     }
+}
+
+private final class StubLeadBackend: Backend, @unchecked Sendable {
+    var answer: (Int, JSONValue) = (200, [:])
+    var calls: [(method: String, path: String, body: JSONValue?)] = []
+    var displayName: String { "Stub" }
+    var isEncrypted: Bool { false }
+
+    func request(_ method: String, _ path: String, headers: [String: String], body: Data?) async throws -> HTTPResponse {
+        calls.append((method, path, body.flatMap { JSONValue.parse($0) }))
+        return HTTPResponse(status: answer.0, headers: [:], body: answer.1.encoded())
+    }
+
+    func stream(_ method: String, _ path: String, headers: [String: String], body: Data?) async throws -> (RelayResponseHead, AsyncThrowingStream<Data, Error>) {
+        throw URLError(.unsupportedURL)
+    }
+
+    func socket(path: String) async throws -> any BackendSocket { throw URLError(.unsupportedURL) }
+    func shutdown() async {}
 }
